@@ -49,7 +49,7 @@ button{font:inherit}
 width:min(1100px,calc(100% - 40px));margin:auto;padding:28px 0;
 display:flex;justify-content:space-between;align-items:center
 }
-.nav-brand{font-family:'Clash Display',sans-serif;font-size:15px;letter-spacing:5px;color:var(--title-color)}
+.nav-brand{font-family:'Clash Display',sans-serif;font-size:15px;letter-spacing:5px;color:var(--title-color);text-decoration:none}
 .nav-link{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--text-color);transition:.3s}
 .nav-link:hover{color:var(--accent)}
 .hero{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 22px 90px}
@@ -68,7 +68,8 @@ font-size:10px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;cur
 .section{width:min(1000px,calc(100% - 40px));margin:0 auto;padding:95px 0}
 .section-head{max-width:650px;margin:0 auto 45px}
 .section-kicker{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:15px}
-.section h2{font-family:'Clash Display',sans-serif;color:var(--title-color);font-size:clamp(32px,6vw,54px);line-height:1;letter-spacing:-1px}
+.section h2{font-family:'Clash Display',sans-serif;color:var(--title-color);font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:0.015em;word-spacing:0.1em}
+.hidden{display:none !important}
 .section-head p{margin-top:18px;line-height:1.7;font-size:14px}
 .process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07)}
 .process-card{background:rgba(20,18,24,.8);padding:30px 22px;text-align:left;min-height:180px}
@@ -555,14 +556,18 @@ button,a{touch-action:manipulation}
     <audio id="demo-native-audio" crossorigin="anonymous" preload="none"></audio>
   </div>
 
-  <div class="player-footer">MEMORIA ACÚSTICA · UNA PIEZA ETÉREO</div>
+  <div class="player-footer">
+    MEMORIA ACÚSTICA · UNA PIEZA ETÉREO<br>
+    <a href="https://www.etereomx.com/#colecciones" style="color:var(--accent);text-decoration:none;display:inline-block;margin-top:8px;letter-spacing:1.4px;">¿Te regalaron esta pieza? Crea la tuya desde $49 →</a>
+  </div>
 </section>
     <p class="demo-final-copy">
       <em>Tu sonido ya tiene una forma.</em><br>
       Ahora puede convertirse en una pieza ETÉREO.
     </p>
     <div class="demo-actions">
-      <a class="cta" href="https://etereomx.com">Quiero convertir mi recuerdo</a>
+      <a class="cta" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora">Personalizar mi cuadro</a>
+      <a class="cta secondary" href="https://wa.me/523332227033?text=Hola%20Et%C3%A9reo.%20Prob%C3%A9%20Play%20Et%C3%A9reo%20y%20quiero%20convertir%20mi%20sonido%20en%20una%20pieza." target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a>
       <button class="cta secondary" id="resetDemoBtn" type="button">Probar otro sonido</button>
     </div>
   </div>
@@ -618,7 +623,10 @@ button,a{touch-action:manipulation}
         <div><span>03</span><strong>Tu acceso</strong><small>NFC + QR para volver a escucharlo</small></div>
       </div>
 
-      <a class="cta" href="https://etereomx.com">Ver el Soundwave</a>
+      <div class="cta-row" style="justify-content:flex-start;margin-top:24px;">
+        <a class="cta" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora">Personalizar Soundwave</a>
+        <a class="cta secondary" href="https://wa.me/523332227033?text=Hola%20Et%C3%A9reo.%20Quiero%20informaci%C3%B3n%20sobre%20el%20Portarretrato%20Soundwave." target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a>
+      </div>
     </div>
   </div>
 </section>
@@ -656,7 +664,10 @@ button,a{touch-action:manipulation}
   <div class="section-kicker">ETÉREO</div>
   <h2>¿Qué sonido<br>guardarías?</h2>
   <p>Tu memoria puede tener una forma.</p>
-  <a class="cta" href="https://etereomx.com">Descubrir ETÉREO</a>
+  <div class="cta-row">
+    <a class="cta" href="https://www.etereomx.com/#colecciones">Ver catálogo Etéreo</a>
+    <a class="cta secondary" href="https://wa.me/523332227033?text=Hola%20Et%C3%A9reo.%20Vengo%20de%20Play%20Et%C3%A9reo%20y%20quiero%20cotizar%20una%20pieza." target="_blank" rel="noopener noreferrer">Hablar por WhatsApp</a>
+  </div>
 </section>
 
 <footer class="footer">
@@ -745,7 +756,10 @@ button,a{touch-action:manipulation}
     <audio id="native-audio" crossorigin="anonymous" preload="none"></audio>
   </div>
 
-  <div class="player-footer">MEMORIA ACÚSTICA · UNA PIEZA ETÉREO</div>
+  <div class="player-footer">
+    MEMORIA ACÚSTICA · UNA PIEZA ETÉREO<br>
+    <a href="https://www.etereomx.com/#colecciones" style="color:var(--accent);text-decoration:none;display:inline-block;margin-top:8px;letter-spacing:1.4px;">¿Te regalaron esta pieza? Crea la tuya desde $49 →</a>
+  </div>
 </section>
 
 <script>
