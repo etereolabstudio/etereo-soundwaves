@@ -344,11 +344,29 @@ background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,transparent 35%,trans
 .tape-spool-right{width:calc(55px + (30px * var(--tape-progress,0)));height:calc(55px + (30px * var(--tape-progress,0)))}
 .reel{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at center,#121016 20%,transparent 22%),repeating-conic-gradient(from 0deg,transparent 0 36deg,#E5DFD3 36deg 60deg);border:3.5px solid #E5DFD3;position:relative;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.65),inset 0 0 4px rgba(0,0,0,.4)}
 .reel:after{content:'';position:absolute;inset:26%;border-radius:50%;background:#0a090d;border:1px solid rgba(255,255,255,.16)}
-.reel.spinning{animation:reel-spin 1.85s linear infinite}@keyframes reel-spin{to{transform:rotate(360deg)}}
-.tape-strip{position:absolute;bottom:-2px;left:0;right:0;height:10px;z-index:3;background:linear-gradient(180deg,#15100d 0%,#362217 50%,#070403 100%);box-shadow:0 -2px 6px rgba(0,0,0,.9);border-top:1px solid rgba(221,142,92,.14);transition:transform .18s}
-.magnetic-head{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:50px;height:28px;z-index:4;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#3d3b42 0%,#b8b2a6 18%,#5b5761 50%,#b8b2a6 82%,#3d3b42 100%);box-shadow:inset 0 2px 2px rgba(255,255,255,.65),0 -2px 12px rgba(0,0,0,.92),0 0 0 1px #111;transition:transform .24s cubic-bezier(.34,1.56,.64,1)}
+.reel.spinning{animation:reel-spin 1.95s linear infinite}
+#reel-right.spinning,#demo-reel-right.spinning{animation:reel-spin 1.52s linear infinite}
+@keyframes reel-spin{to{transform:rotate(360deg)}}
+.tape-strip{
+position:absolute;bottom:-2px;left:0;right:0;height:10px;z-index:3;
+background:
+  repeating-linear-gradient(90deg,rgba(255,220,180,.07) 0 3px,transparent 3px 11px),
+  linear-gradient(180deg,#15100d 0%,#3a2418 50%,#070403 100%);
+background-size:28px 100%,100% 100%;
+box-shadow:0 -2px 6px rgba(0,0,0,.9);border-top:1px solid rgba(221,142,92,.18);transition:transform .18s
+}
+.engaged .tape-strip{transform:translateY(-4px);animation:tapeGlide .55s linear infinite}
+@keyframes tapeGlide{from{background-position:0 0,0 0}to{background-position:28px 0,0 0}}
+.magnetic-head{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:50px;height:28px;z-index:4;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#3d3b42 0%,#c7c0b4 18%,#5b5761 50%,#c7c0b4 82%,#3d3b42 100%);box-shadow:inset 0 2px 2px rgba(255,255,255,.72),0 -2px 12px rgba(0,0,0,.92),0 0 0 1px #111;transition:transform .26s cubic-bezier(.34,1.56,.64,1)}
 .magnetic-head:after{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:24px;height:8px;background:#0e0d12;border-radius:2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.95)}
-.engaged .magnetic-head{transform:translateX(-50%) translateY(-22px)}.engaged .tape-strip{transform:translateY(-4px)}
+.pinch-assembly{position:absolute;bottom:-26px;right:23%;z-index:4;display:flex;align-items:center;gap:4px;transition:transform .28s cubic-bezier(.34,1.56,.64,1) .04s}
+.pinch-roller{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#7c7670 0 28%,#18161a 30% 62%,#2c2930 64% 100%);border:1.5px solid #09080b;box-shadow:0 2px 5px rgba(0,0,0,.9)}
+.capstan{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#9e978e 65%,#3b3733 100%);box-shadow:0 0 4px rgba(255,255,255,.45)}
+.engaged .magnetic-head{transform:translateX(-50%) translateY(-22px)}
+.engaged .pinch-assembly{transform:translateY(-22px)}
+.engaged .pinch-roller{animation:reel-spin .75s linear infinite}
+.deck-faceplate-bar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-family:'Space Mono',monospace;font-size:7px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(237,230,214,.38)}
+.deck-faceplate-bar strong{color:rgba(221,142,92,.72);font-weight:700}
 
 .digital-display{
 background:radial-gradient(ellipse 90% 80% at 50% 0%,#0E0C14 0%,#050408 100%);
@@ -397,7 +415,12 @@ justify-content:center;gap:5px;transition:transform .1s,box-shadow .1s,backgroun
 .mech-btn:active,.mech-btn.active-state{transform:translateY(3px);box-shadow:0 1px 0 #07060A,0 2px 5px rgba(0,0,0,.65),inset 0 2px 5px rgba(0,0,0,.55);background:linear-gradient(180deg,#18161E 0%,#201D28 100%);border-top-color:#15131A}
 .btn-led{width:18px;height:3px;border-radius:99px;background:#121017;box-shadow:inset 0 1px 2px rgba(0,0,0,.9);transition:background .2s,box-shadow .2s}
 .stop-btn .btn-led{background:rgba(221,142,92,.25)}
-.play-btn.playing{border-top-color:rgba(221,142,92,.65);color:var(--title-color)}
+.play-btn.playing{
+transform:translateY(2px);
+box-shadow:0 2px 0 #07060A,0 4px 10px rgba(0,0,0,.65),inset 0 2px 6px rgba(0,0,0,.55);
+background:linear-gradient(180deg,#201C29 0%,#262230 100%);
+border-top-color:rgba(221,142,92,.78);color:var(--title-color)
+}
 .play-btn.playing .btn-led{background:var(--accent);box-shadow:0 0 10px var(--accent),0 0 16px rgba(221,142,92,.7)}
 .btn-content{display:flex;align-items:center;gap:6px}.btn-icon{width:10px;height:10px;fill:currentColor}
 .player-footer{position:relative;z-index:2;margin-top:34px;font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:1.6px;color:var(--text-color);opacity:.78;line-height:1.7}
@@ -649,6 +672,11 @@ button,a{touch-action:manipulation}
       <div class="echo-arc"></div><div class="echo-arc"></div><div class="echo-arc"></div><div class="echo-arc"></div>
     </div>
 
+    <div class="deck-faceplate-bar">
+      <span>ETÉREO · MODEL T-01</span>
+      <strong>CrO₂ · HIGH BIAS</strong>
+    </div>
+
     <div class="cassette-compartment" id="demo-compartment">
       <div class="cassette">
         <div class="cassette-label">
@@ -666,6 +694,10 @@ button,a{touch-action:manipulation}
             </div>
             <div class="tape-strip"></div>
             <div class="magnetic-head"></div>
+            <div class="pinch-assembly" aria-hidden="true">
+              <span class="capstan"></span>
+              <span class="pinch-roller"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -875,6 +907,11 @@ button,a{touch-action:manipulation}
       <div class="echo-arc"></div><div class="echo-arc"></div><div class="echo-arc"></div><div class="echo-arc"></div>
     </div>
 
+    <div class="deck-faceplate-bar">
+      <span>ETÉREO · MODEL T-01</span>
+      <strong>CrO₂ · HIGH BIAS</strong>
+    </div>
+
     <div class="cassette-compartment" id="compartment">
       <div class="cassette">
         <div class="cassette-label">
@@ -892,6 +929,10 @@ button,a{touch-action:manipulation}
             </div>
             <div class="tape-strip"></div>
             <div class="magnetic-head"></div>
+            <div class="pinch-assembly" aria-hidden="true">
+              <span class="capstan"></span>
+              <span class="pinch-roller"></span>
+            </div>
           </div>
         </div>
       </div>
