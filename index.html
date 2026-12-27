@@ -1514,18 +1514,44 @@ if (audioId) {
   function hapticPulse(pattern){if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){try{navigator.vibrate(pattern)}catch(e){}}}
   function setReelsSpinning(spinning){reelLeft.classList.toggle('spinning',spinning);reelRight.classList.toggle('spinning',spinning)}
   function formatTime(seconds){if(!isFinite(seconds)||seconds<0)return'0:00';const m=Math.floor(seconds/60),s=Math.floor(seconds%60).toString().padStart(2,'0');return`${m}:${s}`}
-  const AUDIO_FORMATS=['mp3','m4a','wav'],MAX_ATTEMPTS=3,RETRY_DELAY_MS=2500;
+  const AUDIO_FORMATS=['mp3','wav','m4a'],MAX_ATTEMPTS=3,RETRY_DELAY_MS=2500;
+  const SUPABASE_SOUNDWAVE_BASE='https://azihozkxamqthvgqfdba.supabase.co/storage/v1/object/public/soundwave-audio';
+
+  async function tryFetchAudioUrl(url,cors=false){
+    try{
+      const opts=cors?{mode:'cors',cache:'no-store'}:{cache:'no-store'};
+      const response=await fetch(url,opts);
+      if(response.ok){
+        const arrayBuffer=await response.arrayBuffer();
+        if(arrayBuffer&&arrayBuffer.byteLength>100){
+          return{path:url,arrayBuffer};
+        }
+      }
+    }catch(e){}
+    return null;
+  }
 
   async function findAudioSource(id){
+    const cleanId=String(id||'').trim().toLowerCase();
+    const remoteMp3=`${SUPABASE_SOUNDWAVE_BASE}/${encodeURIComponent(cleanId)}.mp3`;
+    const isManagerId=cleanId.startsWith('et-');
+
+    // Pedidos nuevos subidos desde ETÉREO Manager (et-...) -> MP3 en Supabase Storage primero (0 404s)
+    if(isManagerId){
+      const remote=await tryFetchAudioUrl(remoteMp3,true);
+      if(remote)return remote;
+    }
+
+    // Audios físicos históricos en ./audios/ (intactos por continuidad NFC/QR)
     for(const ext of AUDIO_FORMATS){
-      const path=`audios/${id}.${ext}`;
-      try{
-        const response=await fetch(path,{cache:'no-store'});
-        if(response.ok){
-          const arrayBuffer=await response.arrayBuffer();
-          return{path,arrayBuffer};
-        }
-      }catch(e){}
+      const local=await tryFetchAudioUrl(`audios/${id}.${ext}`,false);
+      if(local)return local;
+    }
+
+    // Fallback a Supabase Storage para cualquier ID personalizado
+    if(!isManagerId){
+      const remote=await tryFetchAudioUrl(remoteMp3,true);
+      if(remote)return remote;
     }
     return null;
   }
