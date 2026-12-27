@@ -523,8 +523,9 @@ button,a{touch-action:manipulation}
 <nav class="nav">
   <a class="nav-brand" href="https://www.etereomx.com">ETÉREO</a>
   <div style="display:flex;gap:18px;align-items:center;">
-    <a class="nav-link" href="#soundwave-piece">Precios</a>
     <a class="nav-link" href="#voice-demo">Experimentar</a>
+    <a class="nav-link" href="#soundwave-piece">Precios</a>
+    <a class="nav-link" href="https://mixtape.etereomx.com">Mixtape</a>
   </div>
 </nav>
 
@@ -599,6 +600,7 @@ button,a{touch-action:manipulation}
       <div class="demo-actions">
         <button class="cta" id="recordBtn" type="button">● Grabar mi voz</button>
         <button class="cta secondary" id="uploadBtn" type="button">Elegir audio</button>
+        <button class="cta secondary" id="sampleDemoBtn" type="button">▶ Probar con ejemplo</button>
         <input id="audioFileInput" type="file" accept="audio/*" hidden>
       </div>
 
@@ -975,6 +977,7 @@ if (audioId) {
    ========================================================= */
 const recordBtn=document.getElementById('recordBtn');
 const uploadBtn=document.getElementById('uploadBtn');
+const sampleDemoBtn=document.getElementById('sampleDemoBtn');
 const audioFileInput=document.getElementById('audioFileInput');
 const recordCanvas=document.getElementById('recordCanvas');
 const originalCanvas=document.getElementById('originalCanvas');
@@ -996,11 +999,14 @@ function formatDuration(s){
   return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 }
 function resizeCanvas(canvas,height){
-  if(!canvas)return;
-  const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;
-  canvas.width=Math.max(1,Math.floor(r.width*dpr));
-  canvas.height=Math.max(1,Math.floor(height*dpr));
+  if(!canvas)return{w:0,h:height};
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  const w=Math.max(1,Math.floor(r.width||canvas.parentElement?.clientWidth||300));
+  const h=Math.max(1,Math.floor(height||r.height||70));
+  canvas.width=Math.floor(w*dpr);
+  canvas.height=Math.floor(h*dpr);
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  return{w,h};
 }
 function drawIdleWave(){
   if(!recordCanvas)return;
@@ -1085,54 +1091,99 @@ async function loadLocalAudio(blob,label){
     await ctx.close().catch(()=>{});
     recStatus.classList.remove('recording');recStatus.textContent='Sonido capturado';
     recordBtn.textContent='↻ Grabar de nuevo';uploadBtn.disabled=false;
+    if(sampleDemoBtn)sampleDemoBtn.disabled=false;
     recTime.textContent=formatDuration(localAudioBuffer.duration);
-    demoNote.textContent='Esta es la señal original. Ahora puedes escucharla dentro de ETÉREO.';
+    demoNote.textContent='Esta es la señal original y su huella sonora ETÉREO. Ahora escúchala dentro del reproductor.';
     originalMeta.textContent=(label+' · '+formatDuration(localAudioBuffer.duration)).toUpperCase();
-    drawAudioWave(localAudioBuffer,originalCanvas);
-    drawEtereoWave(localAudioBuffer,transformedCanvas);
+    // Unhide BEFORE measuring/drawing so canvas getBoundingClientRect().width > 0
     demoResult.classList.remove('hidden');
-    mountDemoPlayer(localAudioUrl,localAudioBuffer);
-    setTimeout(()=>demoPlayerSlot.scrollIntoView({behavior:'smooth',block:'start'}),100);
+    requestAnimationFrame(()=>{
+      drawAudioWave(localAudioBuffer,recordCanvas,150);
+      drawAudioWave(localAudioBuffer,originalCanvas,78);
+      drawEtereoWave(localAudioBuffer,transformedCanvas,78);
+      mountDemoPlayer(localAudioUrl,localAudioBuffer);
+    });
+    setTimeout(()=>demoResult.scrollIntoView({behavior:'smooth',block:'start'}),140);
   }catch(e){
     recStatus.textContent='No se pudo leer el audio';
     demoNote.textContent='Prueba con otro archivo o graba nuevamente.';
+    if(sampleDemoBtn)sampleDemoBtn.disabled=false;
   }
 }
-function drawAudioWave(buffer,canvas){
-  resizeCanvas(canvas,70);
-  const c=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,data=buffer.getChannelData(0);
-  c.clearRect(0,0,w,h);c.beginPath();c.lineWidth=1.2;c.strokeStyle='rgba(237,230,214,.48)';
+function drawAudioWave(buffer,canvas,targetHeight=78){
+  if(!buffer||!canvas)return;
+  const {w,h}=resizeCanvas(canvas,targetHeight);
+  const c=canvas.getContext('2d'),data=buffer.getChannelData(0);
+  c.clearRect(0,0,w,h);
+  // Subtle baseline
+  c.strokeStyle='rgba(237,230,214,.12)';c.lineWidth=1;c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();
+  // Normalize peak so quiet recordings still look crisp
+  let globalMax=0.001;
+  const step=Math.max(1,Math.floor(data.length/Math.max(w,120)));
+  for(let i=0;i<data.length;i+=step){const v=Math.abs(data[i]);if(v>globalMax)globalMax=v;}
+  const pts=[];
   for(let x=0;x<w;x++){
     const a=Math.floor(x/w*data.length),b=Math.min(data.length,a+Math.max(1,Math.floor(data.length/w)));
-    let sum=0;for(let i=a;i<b;i++)sum+=Math.abs(data[i]);
-    const amp=Math.min(1,sum/Math.max(1,b-a)*3.2),y=h/2-amp*h*.42;
-    x?c.lineTo(x,y):c.moveTo(x,y);
+    let peak=0;for(let i=a;i<b;i++){const v=Math.abs(data[i]);if(v>peak)peak=v;}
+    pts.push(Math.min(1,(peak/globalMax)*0.88+0.03));
   }
-  for(let x=w-1;x>=0;x--){
-    const a=Math.floor(x/w*data.length),b=Math.min(data.length,a+Math.max(1,Math.floor(data.length/w)));
-    let sum=0;for(let i=a;i<b;i++)sum+=Math.abs(data[i]);
-    c.lineTo(x,h/2+Math.min(1,sum/Math.max(1,b-a)*3.2)*h*.42);
-  }
-  c.closePath();c.stroke();
+  c.fillStyle='rgba(237,230,214,.12)';
+  c.strokeStyle='rgba(237,230,214,.72)';
+  c.lineWidth=1.2;
+  c.beginPath();
+  for(let x=0;x<w;x++){const y=h/2-pts[x]*h*.43;x?c.lineTo(x,y):c.moveTo(x,y);}
+  for(let x=w-1;x>=0;x--){c.lineTo(x,h/2+pts[x]*h*.43);}
+  c.closePath();c.fill();c.stroke();
 }
-function drawEtereoWave(buffer,canvas){
-  resizeCanvas(canvas,70);
-  const c=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,data=buffer.getChannelData(0),n=Math.max(80,Math.floor(w/3));
-  c.clearRect(0,0,w,h);c.beginPath();c.lineWidth=1.5;c.strokeStyle='#DD8E5C';
-  for(let i=0;i<=n;i++){
-    const a=Math.floor(i/n*data.length),b=Math.min(data.length,a+Math.max(1,Math.floor(data.length/n)));
-    let max=0;for(let j=a;j<b;j++)max=Math.max(max,Math.abs(data[j]));
-    const y=h/2-Math.min(1,max*2.4)*h*.42,x=i/n*w;i?c.lineTo(x,y):c.moveTo(x,y);
+function drawEtereoWave(buffer,canvas,targetHeight=78){
+  if(!buffer||!canvas)return;
+  const {w,h}=resizeCanvas(canvas,targetHeight);
+  const c=canvas.getContext('2d'),data=buffer.getChannelData(0);
+  c.clearRect(0,0,w,h);
+  const barW=3,gap=2.5,count=Math.max(36,Math.min(84,Math.floor(w/(barW+gap))));
+  const totalW=count*(barW+gap)-gap,startX=(w-totalW)/2;
+  const vals=[];let maxVal=0.001;
+  for(let i=0;i<count;i++){
+    const a=Math.floor(i/count*data.length),b=Math.min(data.length,a+Math.max(1,Math.floor(data.length/count)));
+    let rms=0,pk=0;
+    for(let j=a;j<b;j++){const v=Math.abs(data[j]);rms+=v*v;if(v>pk)pk=v;}
+    const energy=Math.max(pk*0.65,Math.sqrt(rms/Math.max(1,b-a))*1.55);
+    vals.push(energy);if(energy>maxVal)maxVal=energy;
   }
-  for(let i=n;i>=0;i--){
-    const a=Math.floor(i/n*data.length),b=Math.min(data.length,a+Math.max(1,Math.floor(data.length/n)));
-    let max=0;for(let j=a;j<b;j++)max=Math.max(max,Math.abs(data[j]));
-    c.lineTo(i/n*w,h/2+Math.min(1,max*2.4)*h*.42);
-  }
-  c.closePath();c.stroke();
+  const grad=c.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'#F5BE94');
+  grad.addColorStop(0.5,'#DD8E5C');
+  grad.addColorStop(1,'#F5BE94');
+  c.fillStyle=grad;
+  c.shadowColor='rgba(221,142,92,.48)';
+  c.shadowBlur=8;
+  vals.forEach((v,i)=>{
+    const norm=Math.min(1,(v/maxVal)*0.9+0.07);
+    const bh=Math.max(5,norm*h*0.82);
+    const x=startX+i*(barW+gap),y=(h-bh)/2,r=barW/2;
+    c.beginPath();
+    c.roundRect ? c.roundRect(x,y,barW,bh,r) : c.rect(x,y,barW,bh);
+    c.fill();
+  });
+  c.shadowBlur=0;
 }
 recordBtn?.addEventListener('click',()=>recStatus.classList.contains('recording')?stopVoiceDemo():startVoiceDemo());
 uploadBtn?.addEventListener('click',()=>audioFileInput.click());
+sampleDemoBtn?.addEventListener('click',async()=>{
+  try{
+    sampleDemoBtn.disabled=true;
+    recStatus.textContent='Cargando audio de ejemplo…';
+    demoNote.textContent='Procesando la memoria acústica localmente…';
+    const res=await fetch('./audios/2e24c3.wav');
+    if(!res.ok)throw new Error('Sample unavailable');
+    const blob=await res.blob();
+    await loadLocalAudio(blob,'Ejemplo ETÉREO');
+  }catch(e){
+    recStatus.textContent='No se pudo cargar el ejemplo';
+    demoNote.textContent='Graba tu voz o selecciona un archivo de audio.';
+    sampleDemoBtn.disabled=false;
+  }
+});
 audioFileInput?.addEventListener('change',e=>{const f=e.target.files?.[0];if(f){recStatus.textContent='Leyendo audio…';demoNote.textContent='Procesando tu archivo localmente, sin subirlo.';loadLocalAudio(f,'Archivo')}});
 resetDemoBtn?.addEventListener('click',()=>{
   if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);
