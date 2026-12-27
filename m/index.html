@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ETÉREO — Llavero NFC</title>
+  <meta name="description" content="Activa o escucha tu llavero musical NFC de ETÉREO. Un recuerdo que puedes tocar.">
+  <meta name="theme-color" content="#121016">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #121016;
+      --surface: #1A1721;
+      --surface-soft: rgba(255, 255, 255, 0.03);
+      --border: rgba(237, 230, 214, 0.14);
+      --border-strong: rgba(221, 142, 92, 0.45);
+      --text: #EDE6D6;
+      --muted: #9D96A8;
+      --accent: #DD8E5C;
+      --accent-dark: #121016;
+      --ok: #5BD68D;
+      --err: #F87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(221, 142, 92, 0.14), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 85% 95%, rgba(139, 132, 163, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 32px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .card {
+      width: 100%;
+      background: linear-gradient(180deg, #1D1A25 0%, #15121B 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 22px;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(237, 230, 214, 0.08);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.28s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(221, 142, 92, 0.1);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: 1.6rem;
+      line-height: 1.22;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .lead {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .platform-badge {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0F0D14;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(221, 142, 92, 0.16);
+    }
+
+    .pin-input {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.45rem;
+      letter-spacing: 0.55em;
+      text-align: center;
+      padding-left: 22px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary:hover { background: #E9A070; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .msg {
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .msg.error {
+      display: block;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #FCA5A5;
+    }
+
+    .msg.success {
+      display: block;
+      background: rgba(91, 214, 141, 0.12);
+      border: 1px solid rgba(91, 214, 141, 0.35);
+      color: #86EFAC;
+    }
+
+    /* MICRO-PANTALLA DE REDIRECCIÓN (1.5s) */
+    .splash-wrap {
+      text-align: center;
+      padding: 10px 4px 6px;
+    }
+
+    .pulse-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(221, 142, 92, 0.5);
+      background: radial-gradient(circle, rgba(221, 142, 92, 0.24) 0%, rgba(221, 142, 92, 0.04) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 28px rgba(221, 142, 92, 0.22);
+    }
+
+    .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(221, 142, 92, 0.26);
+      animation: pulse 1.4s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(237, 230, 214, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 20px 0 18px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #B86A3B, #DD8E5C, #F6C39B);
+      border-radius: 999px;
+      transition: width 1.5s linear;
+    }
+
+    .splash-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .footer-note {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      color: rgba(157, 150, 168, 0.62);
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .footer-note a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <a class="brand" href="https://www.etereomx.com" rel="noopener noreferrer">
+      <div class="brand-name">ETÉREO</div>
+      <div class="brand-sub">LLAVERO MUSICAL · NFC</div>
+    </a>
+
+    <section class="card" aria-live="polite">
+      <!-- 1. CARGANDO -->
+      <div id="viewLoading" class="view active">
+        <div class="splash-wrap">
+          <div class="pulse-ring" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DD8E5C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <div class="eyebrow" style="justify-content:center;">LEYENDO LLAVERO NFC</div>
+          <p class="lead" style="margin-bottom:0;">Conectando con tu recuerdo...</p>
+        </div>
+      </div>
+
+      <!-- 2. ACTIVACIÓN (ESTADO VIRGEN — PRIMER TOQUE) -->
+      <div id="viewVirgin" class="view">
+        <div class="eyebrow">
+          <span>PRIMER TOQUE · ACTIVACIÓN</span>
+          <span class="pill" id="virginSlugPill">NFC</span>
+        </div>
+        <h1>Guarda tu <em>canción</em> aquí.</h1>
+        <p class="lead">
+          Pega el enlace de Spotify, YouTube o Apple Music y elige un PIN de 4 dígitos para proteger tu llavero. Podrás cambiar la canción cuando quieras.
+        </p>
+
+        <div id="virginMsg" class="msg"></div>
+
+        <form id="activateForm" novalidate>
+          <div class="field">
+            <label class="field-label" for="activateUrl">
+              <span>Enlace de la canción *</span>
+              <span class="platform-badge" id="activatePlatform"></span>
+            </label>
+            <input
+              id="activateUrl"
+              class="input"
+              type="url"
+              required
+              autocomplete="off"
+              placeholder="https://open.spotify.com/track/..."
+            >
+            <div class="hint">En Spotify, YouTube o Apple Music toca «Compartir → Copiar enlace» y pégalo aquí.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="activateTitle">
+              <span>Dedicatoria corta (opcional)</span>
+            </label>
+            <input
+              id="activateTitle"
+              class="input"
+              type="text"
+              maxlength="80"
+              placeholder="Ej. Nuestra canción · 14 Feb"
+            >
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="activatePin">
+              <span>Crea tu PIN de 4 dígitos *</span>
+            </label>
+            <input
+              id="activatePin"
+              class="input pin-input"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              required
+              placeholder="••••"
+            >
+            <div class="hint">Guárdalo bien: solo te lo pediremos si algún día deseas cambiar la canción.</div>
+          </div>
+
+          <button id="activateBtn" class="btn-primary" type="submit">Activar mi llavero</button>
+        </form>
+      </div>
+
+      <!-- 3. MICRO-PANTALLA DE REDIRECCIÓN (1.5s — ESTADO ACTIVO) -->
+      <div id="viewActive" class="view">
+        <div class="splash-wrap">
+          <div class="pulse-ring" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DD8E5C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 3 20 12 6 21 6 3" fill="#DD8E5C"/>
+            </svg>
+          </div>
+          <div class="eyebrow" style="justify-content:center;" id="activePlatformLabel">ABRIENDO TU CANCIÓN</div>
+          <h1 id="activeTitle">Un recuerdo que puedes tocar.</h1>
+          <p class="lead" id="activeSub" style="margin-bottom:0;">Redirigiendo automáticamente...</p>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="redirectProgress"></div>
+          </div>
+
+          <div class="splash-actions">
+            <a id="openNowLink" class="btn-primary" href="#" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">
+              Abrir canción ahora →
+            </a>
+            <button id="editSongBtn" class="btn-ghost" type="button">
+              ⚙ Cambiar canción (PIN)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. EDITAR CANCIÓN CON PIN -->
+      <div id="viewEdit" class="view">
+        <div class="eyebrow">
+          <span>EDITAR LLAVERO</span>
+          <span class="pill">PROTEGIDO CON PIN</span>
+        </div>
+        <h1>Cambia tu <em>canción</em>.</h1>
+        <p class="lead">Ingresa tu PIN de 4 dígitos y pega el nuevo enlace que quieres asociar a este llavero.</p>
+
+        <div id="editMsg" class="msg"></div>
+
+        <form id="editForm" novalidate>
+          <div class="field">
+            <label class="field-label" for="editPin">
+              <span>Tu PIN de 4 dígitos *</span>
+            </label>
+            <input
+              id="editPin"
+              class="input pin-input"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              required
+              placeholder="••••"
+            >
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="editUrl">
+              <span>Nuevo enlace de canción *</span>
+              <span class="platform-badge" id="editPlatform"></span>
+            </label>
+            <input
+              id="editUrl"
+              class="input"
+              type="url"
+              required
+              autocomplete="off"
+              placeholder="https://open.spotify.com/track/..."
+            >
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="editTitle">
+              <span>Dedicatoria corta (opcional)</span>
+            </label>
+            <input
+              id="editTitle"
+              class="input"
+              type="text"
+              maxlength="80"
+              placeholder="Ej. Para siempre"
+            >
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button id="editSaveBtn" class="btn-primary" type="submit">Guardar nueva canción</button>
+            <button id="editCancelBtn" class="btn-ghost" type="button">← Cancelar y abrir canción actual</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 5. ERROR / NO ENCONTRADO -->
+      <div id="viewError" class="view">
+        <div class="eyebrow">LLAVERO NO RECONOCIDO</div>
+        <h1 id="errorHeading">Este enlace no está activo.</h1>
+        <p class="lead" id="errorText">
+          Verifica que escaneaste un llavero oficial de ETÉREO o escríbenos por WhatsApp para ayudarte en segundos.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a class="btn-primary" href="https://wa.me/523332227033?text=Hola%20Et%C3%A9reo.%20Necesito%20ayuda%20con%20mi%20llavero%20NFC." target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center;">
+            Soporte por WhatsApp
+          </a>
+          <a class="btn-ghost" href="https://www.etereomx.com">Ir a www.etereomx.com</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      ETÉREO LAB STUDIO · GUADALAJARA · <a href="https://www.etereomx.com">etereomx.com</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://azihozkxamqthvgqfdba.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_0OBtYGvR-o7oqIUBd-FJKg_XWCRVV_h';
+
+      const qs = s => document.querySelector(s);
+      const views = {
+        loading: qs('#viewLoading'),
+        virgin: qs('#viewVirgin'),
+        active: qs('#viewActive'),
+        edit: qs('#viewEdit'),
+        error: qs('#viewError')
+      };
+
+      let currentTag = null;
+      let redirectTimer = null;
+
+      function showView(name) {
+        Object.entries(views).forEach(([k, el]) => {
+          if (el) el.classList.toggle('active', k === name);
+        });
+      }
+
+      function setMsg(id, text, type) {
+        const el = qs(id);
+        if (!el) return;
+        el.textContent = text || '';
+        el.className = text ? `msg ${type}` : 'msg';
+      }
+
+      function detectPlatform(url) {
+        const u = String(url || '').trim().toLowerCase();
+        if (!u) return '';
+        if (u.includes('spotify.com')) return 'Spotify ✓';
+        if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube ✓';
+        if (u.includes('music.apple.com')) return 'Apple Music ✓';
+        if (u.includes('soundcloud.com')) return 'SoundCloud ✓';
+        if (u.includes('deezer.com')) return 'Deezer ✓';
+        if (u.includes('tidal.com')) return 'Tidal ✓';
+        if (/^https?:\/\//.test(u)) return 'Enlace válido ✓';
+        return '';
+      }
+
+      function normalizeUrl(raw) {
+        let v = String(raw || '').trim();
+        if (!v) return '';
+        if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+        return v;
+      }
+
+      function resolveSlug() {
+        const params = new URLSearchParams(window.location.search);
+        const byQuery = (params.get('id') || params.get('slug') || '').trim();
+        if (byQuery) return byQuery;
+
+        const match = window.location.pathname.match(/\/m\/([^/?#]+)/i);
+        if (match && match[1] && match[1].toLowerCase() !== 'index.html') {
+          return decodeURIComponent(match[1]).trim();
+        }
+        return '';
+      }
+
+      async function callRpc(fnName, payload) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(data?.message || `HTTP_${res.status}`);
+        }
+        return data;
+      }
+
+      function startRedirectSplash(tag, isDemoMode) {
+        currentTag = tag;
+        clearTimeout(redirectTimer);
+
+        const platform = detectPlatform(tag.song_url).replace(' ✓', '');
+        qs('#activePlatformLabel').textContent = platform
+          ? `ABRIENDO EN ${platform.toUpperCase()}`
+          : 'ABRIENDO TU RECUERDO';
+        qs('#activeTitle').textContent = tag.song_title || 'Un recuerdo que puedes tocar.';
+        qs('#activeSub').textContent = isDemoMode
+          ? 'Modo vista previa (en un llavero real redirige en 1.5 s).'
+          : 'Redirigiendo automáticamente en 1.5 s...';
+
+        const link = qs('#openNowLink');
+        link.href = tag.song_url || 'https://www.etereomx.com';
+
+        const fill = qs('#redirectProgress');
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+
+        showView('active');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            fill.style.transition = 'width 1.5s linear';
+            fill.style.width = '100%';
+          });
+        });
+
+        if (!isDemoMode && tag.song_url) {
+          redirectTimer = setTimeout(() => {
+            window.location.replace(tag.song_url);
+          }, 1550);
+        }
+      }
+
+      qs('#activateUrl')?.addEventListener('input', e => {
+        qs('#activatePlatform').textContent = detectPlatform(e.target.value);
+      });
+
+      qs('#editUrl')?.addEventListener('input', e => {
+        qs('#editPlatform').textContent = detectPlatform(e.target.value);
+      });
+
+      // Solo dígitos en PIN
+      ['#activatePin', '#editPin'].forEach(sel => {
+        qs(sel)?.addEventListener('input', e => {
+          e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+        });
+      });
+
+      qs('#editSongBtn')?.addEventListener('click', () => {
+        clearTimeout(redirectTimer);
+        setMsg('#editMsg', '', '');
+        qs('#editPin').value = '';
+        qs('#editUrl').value = currentTag?.song_url || '';
+        qs('#editTitle').value = currentTag?.song_title || '';
+        qs('#editPlatform').textContent = detectPlatform(currentTag?.song_url || '');
+        showView('edit');
+      });
+
+      qs('#editCancelBtn')?.addEventListener('click', () => {
+        if (currentTag) {
+          startRedirectSplash(currentTag, new URLSearchParams(window.location.search).has('demo'));
+        }
+      });
+
+      qs('#activateForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        setMsg('#virginMsg', '', '');
+
+        const url = normalizeUrl(qs('#activateUrl').value);
+        const title = qs('#activateTitle').value.trim();
+        const pin = qs('#activatePin').value.trim();
+
+        if (!/^https?:\/\/[^\s]{4,}$/i.test(url)) {
+          setMsg('#virginMsg', 'Pega un enlace válido de Spotify, YouTube o Apple Music.', 'error');
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          setMsg('#virginMsg', 'El PIN debe tener exactamente 4 números.', 'error');
+          return;
+        }
+
+        const isDemo = new URLSearchParams(window.location.search).get('demo') === 'virgin';
+        if (isDemo) {
+          startRedirectSplash({ slug: 'demo', status: 'active', song_url: url, song_title: title || 'Tu canción activada' }, true);
+          return;
+        }
+
+        const btn = qs('#activateBtn');
+        btn.disabled = true;
+        btn.textContent = 'ACTIVANDO...';
+
+        try {
+          const res = await callRpc('activate_public_nfc_tag', {
+            p_slug: currentTag.slug,
+            p_song_url: url,
+            p_song_title: title || null,
+            p_pin: pin
+          });
+
+          if (!res?.ok) {
+            const map = {
+              YA_ACTIVADO: 'Este llavero ya fue activado anteriormente.',
+              URL_INVALIDA: 'El enlace no es válido. Verifica que empiece con https://',
+              PIN_INVALIDO: 'El PIN debe ser de 4 números.'
+            };
+            setMsg('#virginMsg', map[res?.error] || 'No pudimos activar el llavero. Intenta de nuevo.', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Activar mi llavero';
+            return;
+          }
+
+          startRedirectSplash(res, false);
+        } catch (err) {
+          setMsg('#virginMsg', 'No hubo conexión con el servidor. Intenta de nuevo en unos segundos.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Activar mi llavero';
+        }
+      });
+
+      qs('#editForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        setMsg('#editMsg', '', '');
+
+        const pin = qs('#editPin').value.trim();
+        const url = normalizeUrl(qs('#editUrl').value);
+        const title = qs('#editTitle').value.trim();
+
+        if (!/^\d{4}$/.test(pin)) {
+          setMsg('#editMsg', 'Ingresa tu PIN de 4 números.', 'error');
+          return;
+        }
+        if (!/^https?:\/\/[^\s]{4,}$/i.test(url)) {
+          setMsg('#editMsg', 'Pega un enlace válido de Spotify, YouTube o Apple Music.', 'error');
+          return;
+        }
+
+        const isDemo = new URLSearchParams(window.location.search).has('demo');
+        if (isDemo) {
+          startRedirectSplash({ slug: 'demo', status: 'active', song_url: url, song_title: title || 'Canción actualizada' }, true);
+          return;
+        }
+
+        const btn = qs('#editSaveBtn');
+        btn.disabled = true;
+        btn.textContent = 'VERIFICANDO PIN...';
+
+        try {
+          const res = await callRpc('update_public_nfc_tag', {
+            p_slug: currentTag.slug,
+            p_pin: pin,
+            p_song_url: url,
+            p_song_title: title || null
+          });
+
+          if (!res?.ok) {
+            const map = {
+              PIN_INCORRECTO: 'PIN incorrecto. Verifica tus 4 dígitos o escríbenos por WhatsApp para resetearlo.',
+              URL_INVALIDA: 'El enlace no es válido.',
+              PIN_INVALIDO: 'El PIN debe ser de 4 números.'
+            };
+            setMsg('#editMsg', map[res?.error] || 'No pudimos actualizar la canción.', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Guardar nueva canción';
+            return;
+          }
+
+          setMsg('#editMsg', '¡Canción actualizada!', 'success');
+          setTimeout(() => startRedirectSplash(res, false), 550);
+        } catch (err) {
+          setMsg('#editMsg', 'Error de conexión. Intenta nuevamente.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Guardar nueva canción';
+        }
+      });
+
+      async function boot() {
+        const params = new URLSearchParams(window.location.search);
+        const demoMode = params.get('demo');
+
+        if (demoMode === 'virgin') {
+          currentTag = { slug: 'k-demo01', status: 'virgin' };
+          qs('#virginSlugPill').textContent = 'DEMO VIRGEN';
+          showView('virgin');
+          return;
+        }
+        if (demoMode === 'active') {
+          startRedirectSplash(
+            {
+              slug: 'k-demo01',
+              status: 'active',
+              song_url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+              song_title: 'Nuestra canción · 14 Feb'
+            },
+            true
+          );
+          return;
+        }
+
+        const slug = resolveSlug();
+        if (!slug) {
+          qs('#errorHeading').textContent = 'Acerca tu llavero NFC.';
+          qs('#errorText').textContent =
+            'Esta página se abre automáticamente al acercar tu llavero ETÉREO a la parte trasera o superior de tu celular.';
+          showView('error');
+          return;
+        }
+
+        try {
+          const data = await callRpc('get_public_nfc_tag', { p_slug: slug });
+          if (!data?.ok) {
+            qs('#errorHeading').textContent = 'Llavero no encontrado.';
+            qs('#errorText').textContent =
+              'Este código NFC no está registrado todavía. Si compraste un llavero ETÉREO, escríbenos por WhatsApp para activarlo.';
+            showView('error');
+            return;
+          }
+
+          currentTag = data;
+          if (data.status === 'virgin') {
+            qs('#virginSlugPill').textContent = (data.label || data.slug).toUpperCase().slice(0, 18);
+            showView('virgin');
+          } else if (data.status === 'active' && data.song_url) {
+            startRedirectSplash(data, false);
+          } else {
+            showView('error');
+          }
+        } catch (err) {
+          qs('#errorHeading').textContent = 'Conexión interrumpida.';
+          qs('#errorText').textContent =
+            'No pudimos consultar tu llavero en este momento. Vuelve a acercarlo o recarga la página.';
+          showView('error');
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
