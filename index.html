@@ -52,10 +52,24 @@ display:flex;justify-content:space-between;align-items:center
 .nav-brand{font-family:'Clash Display',sans-serif;font-size:15px;letter-spacing:5px;color:var(--title-color);text-decoration:none}
 .nav-link{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--text-color);transition:.3s}
 .nav-link:hover{color:var(--accent)}
-.hero{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 22px 90px}
+.hero{position:relative;min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 22px 90px;overflow:hidden}
+.hero-wave-bg{
+position:absolute;left:50%;top:50%;width:min(1260px,135vw);height:260px;
+transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.34
+}
+.hero-wave-bg path{fill:none;stroke-linecap:round;animation:waveDrift 9s ease-in-out infinite alternate}
+.hero-wave-bg path:nth-child(2){animation-duration:12s;animation-direction:alternate-reverse}
+.hero-wave-bg path:nth-child(3){animation-duration:7.5s}
+@keyframes waveDrift{0%{transform:translateY(-8px) scaleY(.92)}100%{transform:translateY(8px) scaleY(1.08)}}
+.hero>*:not(.hero-wave-bg){position:relative;z-index:1}
 .eyebrow{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:24px}
-.hero h1{font-family:'Clash Display',sans-serif;font-weight:600;font-size:clamp(48px,9vw,92px);line-height:.9;letter-spacing:-2px;color:var(--title-color);max-width:900px}
-.hero h1 em{font-family:'Playfair Display',serif;font-weight:400}
+.hero h1{
+font-family:'Clash Display',sans-serif;font-weight:600;font-size:clamp(48px,9vw,92px);line-height:.92;letter-spacing:-2px;
+background:linear-gradient(180deg,#FFFBF2 0%,#EDE6D6 62%,#CBB99E 100%);
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+filter:drop-shadow(0 12px 36px rgba(221,142,92,.14));max-width:900px
+}
+.hero h1 em{font-family:'Playfair Display',serif;font-weight:400;-webkit-text-fill-color:var(--accent)}
 .hero-copy{max-width:570px;margin:30px auto 0;font-size:16px;line-height:1.7;color:var(--text-color)}
 .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
 .cta{
@@ -77,8 +91,12 @@ font-size:10px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;cur
 .process-card h3{font-family:'Clash Display',sans-serif;color:var(--title-color);font-size:21px;margin:28px 0 10px}
 .process-card p{font-size:12px;line-height:1.6}
 .demo-box{
-border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(31,28,37,.72),rgba(10,9,13,.8));
-padding:55px 24px;box-shadow:0 30px 70px rgba(0,0,0,.25)
+border:1px solid rgba(237,230,214,.12);border-radius:8px;
+background:
+  radial-gradient(ellipse 65% 45% at 50% 0%,rgba(221,142,92,.09),transparent 65%),
+  linear-gradient(155deg,rgba(28,25,35,.84),rgba(10,9,13,.92));
+padding:55px 24px;
+box-shadow:0 36px 85px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07)
 }
 .demo-stage{max-width:760px;margin:auto}
 .rec-status{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;min-height:18px;color:var(--text-color)}
@@ -176,79 +194,213 @@ padding:55px 24px;box-shadow:0 30px 70px rgba(0,0,0,.25)
 .feature-points strong{font-size:13px;color:#d8d1c5;font-weight:500}
 .feature-points small{font-size:11px;color:#706b64;margin-top:3px}
 
+.sw-price-box{margin:24px 0 26px;border-top:1px solid rgba(255,255,255,.1)}
+.sw-price-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.08);
+  font-family:'Space Mono',monospace;font-size:11px
+}
+.sw-price-row.recommended{
+  background:linear-gradient(90deg,rgba(221,142,92,.12),transparent);
+  border-left:2px solid var(--accent);padding-left:12px
+}
+.sw-price-row .fmt{color:#d8d1c5}
+.sw-price-row .fmt small{display:block;font-family:'Outfit',sans-serif;font-size:11px;color:#8f897f;margin-top:2px}
+.sw-price-row .val{color:var(--title-color);font-weight:700;white-space:nowrap}
+.sw-badge{
+  display:inline-block;margin-left:6px;padding:2px 6px;border-radius:2px;
+  background:var(--accent);color:#121016;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase
+}
+.sw-trust{margin-top:14px;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.8px;color:#9B9488;line-height:1.6}
+
 .products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.product-card{padding:28px 22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.018);text-align:left}
+.product-card{display:flex;flex-direction:column;padding:28px 22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.018);text-align:left;transition:border-color .25s ease}
+.product-card:hover{border-color:rgba(221,142,92,.45)}
 .product-card .symbol{font-family:'Playfair Display',serif;color:var(--accent);font-size:30px}
 .product-card h3{color:var(--title-color);font-family:'Clash Display',sans-serif;font-size:20px;margin:14px 0 8px}
-.product-card p{font-size:11px;line-height:1.65}
+.product-card p{font-size:11px;line-height:1.65;flex:1}
+.product-card-meta{
+  margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-family:'Space Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px
+}
+.product-card-meta strong{color:var(--title-color)}
+.product-card-meta a{color:var(--accent);text-decoration:none}
+.product-card-meta a:hover{text-decoration:underline}
 .final-cta{padding:110px 20px 130px}
 .final-cta h2{font-family:'Clash Display',sans-serif;color:var(--title-color);font-size:clamp(38px,7vw,68px);line-height:.95}
 .final-cta p{margin:22px auto 28px;max-width:500px;line-height:1.7}
 .footer{border-top:1px solid rgba(255,255,255,.06);padding:30px 20px;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;opacity:.55}
 
-/* PLAYER */
-#playerView{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.player-top{width:min(380px,100%);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.player-brand{font-family:'Clash Display',sans-serif;font-size:11px;letter-spacing:4px;color:var(--title-color)}
-.player-home{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;color:var(--text-color)}
+/* PLAYER — LUXURY ANALOG CASSETTE DECK */
+#playerView{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px}
+.player-top{width:min(392px,100%);display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;position:relative;z-index:2}
+.player-brand{font-family:'Clash Display',sans-serif;font-size:12px;letter-spacing:5px;color:var(--title-color);text-decoration:none}
+.player-home{font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:1.8px;text-transform:uppercase;text-decoration:none;color:var(--text-color);transition:color .25s ease}
 .player-home:hover{color:var(--accent)}
+
+/* Luminous ambient acoustic halo centered behind the deck (never overlaps footer) */
 .echo-container{
-position:absolute;bottom:-10px;left:50%;width:280px;height:140px;transform:translateX(-50%);z-index:0;pointer-events:none;display:flex;justify-content:center;opacity:calc(var(--audio-peak,0) * 1.5);transition:opacity .1s
+position:absolute;top:50%;left:50%;width:330px;height:330px;transform:translate(-50%,-50%);
+z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;
+opacity:calc(var(--audio-peak,0) * 1.15);transition:opacity .14s ease
 }
-.echo-arc{position:absolute;top:0;width:100%;height:100%;border:2px solid transparent;border-bottom:2px solid var(--accent);border-radius:50%;filter:drop-shadow(0 0 8px var(--accent-glow));animation:echo-radiate 2.2s cubic-bezier(.1,.4,.8,1) infinite}
-.echo-arc:nth-child(1){animation-delay:0s}.echo-arc:nth-child(2){animation-delay:.5s}.echo-arc:nth-child(3){animation-delay:1s}.echo-arc:nth-child(4){animation-delay:1.5s}
-@keyframes echo-radiate{0%{transform:scale(.4) translateY(0);opacity:0;border-bottom-width:4px}15%{opacity:1}100%{transform:scale(2.2) translateY(60px);opacity:0;border-bottom-width:1px}}
+.demo-player-view .echo-container{opacity:calc(var(--demo-audio-peak,0) * 1.15)}
+.echo-arc{
+position:absolute;inset:0;border-radius:50%;
+border:1.5px solid rgba(221,142,92,.48);
+box-shadow:0 0 24px rgba(221,142,92,.25),inset 0 0 18px rgba(221,142,92,.14);
+animation:echo-radiate 2.8s cubic-bezier(.16,.62,.42,1) infinite
+}
+.echo-arc:nth-child(1){animation-delay:0s}.echo-arc:nth-child(2){animation-delay:.7s}.echo-arc:nth-child(3){animation-delay:1.4s}.echo-arc:nth-child(4){animation-delay:2.1s}
+@keyframes echo-radiate{
+  0%{transform:scale(.76);opacity:0}
+  20%{opacity:.65}
+  100%{transform:scale(1.48);opacity:0}
+}
+
 .player-deck{
-position:relative;z-index:1;background:linear-gradient(180deg,var(--deck-edge) 0%,var(--deck-base) 20%,var(--deck-dark) 100%);
-border-radius:12px;padding:14px 14px 22px;max-width:380px;width:100%;
-box-shadow:inset 0 1px 2px rgba(255,255,255,.08),inset 0 -2px 5px rgba(0,0,0,.8),0 30px 50px rgba(0,0,0,.6),0 10px 15px rgba(0,0,0,.4);
-border:1px solid #322e3a;display:flex;flex-direction:column;gap:14px
+position:relative;z-index:2;
+background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),
+  linear-gradient(175deg,#302C3A 0%,#1C1924 22%,#110F16 78%,#0B0A0F 100%);
+border-radius:16px;padding:18px 16px 24px;max-width:392px;width:100%;
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.16),
+  inset 0 -2px 6px rgba(0,0,0,.85),
+  0 34px 70px rgba(0,0,0,.72),
+  0 12px 24px rgba(0,0,0,.5),
+  0 0 calc(26px + (42px * var(--audio-peak,0))) rgba(221,142,92,calc(.06 + (.24 * var(--audio-peak,0))));
+border:1px solid rgba(237,230,214,.14);display:flex;flex-direction:column;gap:15px;
+transition:box-shadow .16s ease
 }
-.cassette-compartment{background:#08070a;border-radius:8px;padding:12px;box-shadow:inset 0 8px 15px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.03);position:relative;overflow:hidden}
-.cassette{background:linear-gradient(180deg,#322e3b 0%,var(--cassette-bg) 100%);border-radius:6px;padding:12px;box-shadow:0 4px 10px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.1);border:1px solid rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
-.cassette-label{background:linear-gradient(160deg,var(--label-bg) 0%,#d4cbb5 100%);color:var(--label-text);border-radius:4px;padding:12px 16px;margin:0 8px;box-shadow:inset 0 0 15px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.4);position:relative}
-.cassette-label:before,.cassette-label:after{content:'';position:absolute;left:12px;right:12px;height:1px;background:rgba(27,25,18,.15)}
+.demo-player-view .player-deck{
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.16),
+  inset 0 -2px 6px rgba(0,0,0,.85),
+  0 34px 70px rgba(0,0,0,.72),
+  0 12px 24px rgba(0,0,0,.5),
+  0 0 calc(26px + (42px * var(--demo-audio-peak,0))) rgba(221,142,92,calc(.06 + (.24 * var(--demo-audio-peak,0))));
+}
+/* Precision machined corner hex screws */
+.player-deck:before,.player-deck:after{
+content:"";position:absolute;left:10px;right:10px;height:5px;pointer-events:none;z-index:4;
+background:
+  radial-gradient(circle at 3px 2.5px,rgba(237,230,214,.22) 0 1.4px,rgba(0,0,0,.75) 1.5px 2.6px,transparent 2.8px),
+  radial-gradient(circle at calc(100% - 3px) 2.5px,rgba(237,230,214,.22) 0 1.4px,rgba(0,0,0,.75) 1.5px 2.6px,transparent 2.8px);
+}
+.player-deck:before{top:8px}.player-deck:after{bottom:8px}
+
+.cassette-compartment{
+background:radial-gradient(ellipse 80% 60% at 50% 45%,#121018 0%,#060508 100%);
+border-radius:10px;padding:13px;
+box-shadow:inset 0 10px 22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.06);
+position:relative;overflow:hidden;z-index:2;transition:box-shadow .4s ease
+}
+.cassette-compartment.engaged{
+box-shadow:
+  inset 0 10px 22px rgba(0,0,0,.9),
+  inset 0 0 32px rgba(221,142,92,.14),
+  inset 0 0 0 1px rgba(221,142,92,.25),
+  0 1px 0 rgba(255,255,255,.08);
+}
+.cassette{
+background:linear-gradient(175deg,#393444 0%,#23202B 45%,#1A1720 100%);
+border-radius:7px;padding:12px;
+box-shadow:0 8px 18px rgba(0,0,0,.85),inset 0 1px 1px rgba(255,255,255,.14),inset 0 -1px 2px rgba(0,0,0,.6);
+border:1px solid rgba(0,0,0,.65);display:flex;flex-direction:column;gap:9px;position:relative;z-index:1
+}
+.cassette-label{
+background:
+  radial-gradient(ellipse 80% 55% at 50% 0%,rgba(255,252,244,.55),transparent 70%),
+  linear-gradient(160deg,#EFE8D8 0%,#DDD3BC 100%);
+color:var(--label-text);border-radius:4px;padding:13px 16px;margin:0 6px;
+box-shadow:inset 0 0 16px rgba(90,70,40,.08),0 2px 6px rgba(0,0,0,.45);
+position:relative;border:1px solid rgba(27,25,18,.12)
+}
+.cassette-label:before,.cassette-label:after{content:'';position:absolute;left:12px;right:12px;height:1px;background:linear-gradient(90deg,transparent,rgba(27,25,18,.22) 10%,rgba(27,25,18,.22) 90%,transparent)}
 .cassette-label:before{top:6px}.cassette-label:after{bottom:6px}
-.brand-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:22px;letter-spacing:5px;text-transform:uppercase;margin:0;text-shadow:0 1px 1px rgba(255,255,255,.6)}
-.side-tag{font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:.7;margin-top:2px;font-weight:700}
-.cassette-window{background:#040305;margin:0 16px;border-radius:6px;padding:4px;box-shadow:inset 0 4px 10px #000,inset 0 0 0 1px rgba(255,255,255,.04);height:75px;position:relative;overflow:hidden}
+.brand-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:22px;letter-spacing:5.5px;text-transform:uppercase;margin:0;color:#181511;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.side-tag{font-size:8.5px;letter-spacing:3.2px;text-transform:uppercase;color:#6E5742;margin-top:3px;font-weight:700}
+
+.cassette-window{
+background:radial-gradient(ellipse 70% 60% at 50% 50%,#0B090F 0%,#030204 100%);
+margin:0 14px;border-radius:7px;padding:4px;
+box-shadow:inset 0 5px 14px #000,inset 0 0 0 1px rgba(255,255,255,.07),0 1px 0 rgba(255,255,255,.06);
+height:78px;position:relative;overflow:hidden;transition:box-shadow .35s ease
+}
+.engaged .cassette-window{
+box-shadow:inset 0 5px 14px #000,inset 0 0 24px rgba(221,142,92,.22),inset 0 0 0 1px rgba(221,142,92,.28);
+}
 .window-glass{position:relative;width:100%;height:100%;display:flex;justify-content:center;align-items:center}
-.window-glass:after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;z-index:10;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.03) 48%,rgba(255,255,255,.08) 50%,transparent 55%);transform:translate(calc(var(--tilt-x,0) * 35px),calc(var(--tilt-y,0) * 35px));transition:transform .1s}
+.window-glass:before{
+content:'';position:absolute;inset:0;z-index:9;pointer-events:none;
+background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,transparent 35%,transparent 80%,rgba(221,142,92,.06) 100%)
+}
+.window-glass:after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;z-index:10;pointer-events:none;background:linear-gradient(108deg,transparent 41%,rgba(255,255,255,.04) 47%,rgba(255,255,255,.11) 50%,transparent 54%);transform:translate(calc(var(--tilt-x,0) * 35px),calc(var(--tilt-y,0) * 35px));transition:transform .1s}
 .reels-row{display:flex;justify-content:center;align-items:center;gap:55px;position:relative;z-index:2;width:100%}
-.tape-spool{position:absolute;background:repeating-radial-gradient(circle at center,#110b08 0,#1a120d 1px,#0a0604 2px);border-radius:50%;box-shadow:inset 0 0 10px rgba(0,0,0,.9),0 0 0 1.5px #090604;z-index:0;transition:width .1s,height .1s}
+.tape-spool{position:absolute;background:repeating-radial-gradient(circle at center,#18100B 0,#251710 1.2px,#0D0805 2.4px);border-radius:50%;box-shadow:inset 0 0 12px rgba(0,0,0,.92),0 0 0 1.5px #140D09;z-index:0;transition:width .1s,height .1s}
 .tape-spool-left{width:calc(85px - (30px * var(--tape-progress,0)));height:calc(85px - (30px * var(--tape-progress,0)))}
 .tape-spool-right{width:calc(55px + (30px * var(--tape-progress,0)));height:calc(55px + (30px * var(--tape-progress,0)))}
-.reel{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at center,#100e14 18%,transparent 20%),repeating-conic-gradient(from 0deg,transparent 0 35deg,#d8d3c8 35deg 60deg);border:4px solid #d8d3c8;position:relative;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.reel:after{content:'';position:absolute;inset:25%;border-radius:50%;background:#0a090d;border:1px solid rgba(255,255,255,.1)}
-.reel.spinning{animation:reel-spin 2s linear infinite}@keyframes reel-spin{to{transform:rotate(360deg)}}
-.tape-strip{position:absolute;bottom:-2px;left:0;right:0;height:10px;z-index:3;background:linear-gradient(180deg,#111 0%,#2a1b14 50%,#050302 100%);box-shadow:0 -2px 6px rgba(0,0,0,.9);border-top:1px solid rgba(255,255,255,.05);transition:transform .15s}
-.magnetic-head{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:48px;height:28px;z-index:4;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#444 0%,#999 15%,#555 50%,#999 85%,#444 100%);box-shadow:inset 0 2px 2px rgba(255,255,255,.6),0 -2px 10px rgba(0,0,0,.9),0 0 0 1px #111;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
-.magnetic-head:after{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:24px;height:8px;background:#111;border-radius:2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.9)}
+.reel{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at center,#121016 20%,transparent 22%),repeating-conic-gradient(from 0deg,transparent 0 36deg,#E5DFD3 36deg 60deg);border:3.5px solid #E5DFD3;position:relative;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.65),inset 0 0 4px rgba(0,0,0,.4)}
+.reel:after{content:'';position:absolute;inset:26%;border-radius:50%;background:#0a090d;border:1px solid rgba(255,255,255,.16)}
+.reel.spinning{animation:reel-spin 1.85s linear infinite}@keyframes reel-spin{to{transform:rotate(360deg)}}
+.tape-strip{position:absolute;bottom:-2px;left:0;right:0;height:10px;z-index:3;background:linear-gradient(180deg,#15100d 0%,#362217 50%,#070403 100%);box-shadow:0 -2px 6px rgba(0,0,0,.9);border-top:1px solid rgba(221,142,92,.14);transition:transform .18s}
+.magnetic-head{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:50px;height:28px;z-index:4;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#3d3b42 0%,#b8b2a6 18%,#5b5761 50%,#b8b2a6 82%,#3d3b42 100%);box-shadow:inset 0 2px 2px rgba(255,255,255,.65),0 -2px 12px rgba(0,0,0,.92),0 0 0 1px #111;transition:transform .24s cubic-bezier(.34,1.56,.64,1)}
+.magnetic-head:after{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:24px;height:8px;background:#0e0d12;border-radius:2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.95)}
 .engaged .magnetic-head{transform:translateX(-50%) translateY(-22px)}.engaged .tape-strip{transform:translateY(-4px)}
-.digital-display{background:#070608;border:1px solid #1a1820;border-radius:6px;padding:12px 14px;box-shadow:inset 0 6px 12px rgba(0,0,0,.8);position:relative;margin:0 4px}
-.digital-display:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 2px)}
-.status-text{font-size:11px;color:var(--text-color);margin-bottom:8px;line-height:1.5;min-height:16px;font-family:'Space Mono',monospace;letter-spacing:.5px;display:flex;justify-content:space-between;position:relative;z-index:5}
-.accent{color:var(--accent);font-style:italic;font-family:'Playfair Display',serif;font-size:13px;text-shadow:0 0 8px var(--accent-glow)}
-.waveform-wrapper{width:100%;height:46px;position:relative;display:block;cursor:pointer;border-radius:2px;z-index:5;background:repeating-linear-gradient(90deg,rgba(255,255,255,.01) 0 2px,transparent 2px 4px)}
-canvas.audio-canvas{width:100%;height:100%;position:absolute;top:0;left:0;filter:drop-shadow(0 0 3px var(--accent-glow))}
-.audio-progress-layer{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 100% 0 0);will-change:clip-path;pointer-events:none}.audio-progress-layer canvas{filter:drop-shadow(0 0 3px var(--accent-glow))}
-.vfd-playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--title-color);box-shadow:0 0 10px var(--title-color),0 0 15px var(--accent-glow);z-index:6;pointer-events:none;left:calc(var(--tape-progress,0) * 100%);opacity:0;transition:opacity .2s}
-.vfd-playhead:after{content:'';position:absolute;top:0;bottom:0;right:2px;width:24px;background:linear-gradient(to right,transparent,rgba(221,142,92,.4))}
+
+.digital-display{
+background:radial-gradient(ellipse 90% 80% at 50% 0%,#0E0C14 0%,#050408 100%);
+border:1px solid rgba(237,230,214,.1);border-radius:8px;padding:13px 15px 12px;
+box-shadow:inset 0 8px 18px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.04),0 1px 0 rgba(255,255,255,.06);
+position:relative;margin:0 2px;z-index:2;overflow:hidden
+}
+.digital-display:before{
+content:'';position:absolute;top:0;left:0;right:0;height:38%;pointer-events:none;z-index:9;
+background:linear-gradient(180deg,rgba(255,255,255,.045),transparent);
+}
+.digital-display:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 2.5px)}
+.status-text{font-size:10.5px;color:var(--text-color);margin-bottom:9px;line-height:1.5;min-height:18px;font-family:'Space Mono',monospace;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:5}
+.accent{color:var(--accent);font-style:italic;font-family:'Playfair Display',serif;font-size:13.5px;text-shadow:0 0 10px rgba(221,142,92,.55)}
+.waveform-wrapper{width:100%;height:50px;position:relative;display:block;cursor:pointer;border-radius:3px;z-index:5;background:repeating-linear-gradient(90deg,rgba(237,230,214,.018) 0 2px,transparent 2px 5px)}
+canvas.audio-canvas{width:100%;height:100%;position:absolute;top:0;left:0;filter:drop-shadow(0 0 4px rgba(221,142,92,.35))}
+.audio-progress-layer{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 100% 0 0);will-change:clip-path;pointer-events:none}.audio-progress-layer canvas{filter:drop-shadow(0 0 8px rgba(221,142,92,.65))}
+.vfd-playhead{position:absolute;top:0;bottom:0;width:2px;background:#FFF4E6;box-shadow:0 0 10px #FFF4E6,0 0 18px rgba(221,142,92,.85);z-index:6;pointer-events:none;left:calc(var(--tape-progress,0) * 100%);opacity:0;transition:opacity .2s}
+.vfd-playhead:after{content:'';position:absolute;top:0;bottom:0;right:2px;width:28px;background:linear-gradient(to right,transparent,rgba(221,142,92,.45))}
 .engaged .vfd-playhead{opacity:1}
-.time-display{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;letter-spacing:1.5px;color:var(--title-color);opacity:.8;font-weight:700;position:relative;z-index:5}
-.vu-meter-container{display:flex;gap:3px;justify-content:center;align-items:center;margin-top:10px;padding:4px;background:#040305;border-radius:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.9);position:relative;z-index:5}
-.vu-led{width:100%;max-width:14px;height:4px;border-radius:1px;background:#161616;transition:background .05s,box-shadow .05s}
-.vu-led.on[data-color=green]{background:var(--retro-green);box-shadow:0 0 6px var(--retro-green)}
-.vu-led.on[data-color=yellow]{background:var(--retro-yellow);box-shadow:0 0 6px var(--retro-yellow)}
-.vu-led.on[data-color=red]{background:var(--retro-red);box-shadow:0 0 8px var(--retro-red)}
-.mechanical-controls{display:flex;justify-content:center;gap:12px;margin-top:2px;padding:0 4px}
-.mech-btn{flex:1;height:48px;border-radius:4px;cursor:pointer;background:linear-gradient(180deg,#2b2834 0%,#1e1b25 100%);border:1px solid #000;border-top:1px solid #433e50;box-shadow:0 4px 0 #08070a,0 6px 10px rgba(0,0,0,.6),inset 0 1px 2px rgba(255,255,255,.1);color:var(--text-color);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s,box-shadow .1s,background .2s;position:relative}
-.mech-btn:hover{background:linear-gradient(180deg,#322e3d 0%,#23202b 100%);color:var(--title-color)}
-.mech-btn:active,.mech-btn.active-state{transform:translateY(4px);box-shadow:0 0 0 #08070a,0 2px 4px rgba(0,0,0,.6),inset 0 2px 4px rgba(0,0,0,.5);background:linear-gradient(180deg,#18161d 0%,#1e1b25 100%);border-top:1px solid #111}
-.btn-led{width:16px;height:3px;border-radius:2px;background:#111;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
-.play-btn.playing .btn-led{background:var(--retro-green);box-shadow:0 0 8px var(--retro-green)}
+.time-display{display:flex;justify-content:space-between;margin-top:7px;font-size:10px;letter-spacing:1.6px;color:var(--title-color);opacity:.86;font-weight:700;font-variant-numeric:tabular-nums;position:relative;z-index:5}
+.vu-meter-container{
+display:flex;gap:3.5px;justify-content:center;align-items:center;margin-top:11px;padding:6px 7px;
+background:#030205;border-radius:4px;border:1px solid rgba(255,255,255,.04);
+box-shadow:inset 0 2px 6px rgba(0,0,0,.95);position:relative;z-index:5
+}
+.vu-led{width:100%;max-width:18px;height:5px;border-radius:1.5px;background:#17151C;transition:background .06s,box-shadow .06s}
+.vu-led.on[data-color=green]{background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.8)}
+.vu-led.on[data-color=yellow]{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.85)}
+.vu-led.on[data-color=red]{background:#f87171;box-shadow:0 0 10px rgba(248,113,113,.9)}
+.vu-scale{display:flex;justify-content:space-between;margin-top:4px;padding:0 2px;font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.8px;color:rgba(237,230,214,.34);position:relative;z-index:5}
+.vu-scale span:last-child{color:rgba(248,113,113,.58)}
+.cassette-badge-row{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-family:'Space Mono',monospace;font-size:7px;letter-spacing:1.6px;color:rgba(27,25,18,.5);text-transform:uppercase}
+
+.mechanical-controls{display:flex;justify-content:center;gap:12px;margin-top:2px;padding:0 2px;position:relative;z-index:2}
+.mech-btn{
+flex:1;height:52px;border-radius:6px;cursor:pointer;
+background:linear-gradient(180deg,#343040 0%,#221F2B 52%,#191620 100%);
+border:1px solid #09080C;border-top:1px solid rgba(237,230,214,.22);
+box-shadow:0 4px 0 #07060A,0 8px 16px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.12);
+color:var(--text-color);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.8px;
+text-transform:uppercase;font-weight:700;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:5px;transition:transform .1s,box-shadow .1s,background .2s,color .2s,border-color .2s;position:relative
+}
+.mech-btn:hover{background:linear-gradient(180deg,#3C374A 0%,#282433 100%);color:var(--title-color);border-top-color:rgba(221,142,92,.48)}
+.mech-btn:active,.mech-btn.active-state{transform:translateY(3px);box-shadow:0 1px 0 #07060A,0 2px 5px rgba(0,0,0,.65),inset 0 2px 5px rgba(0,0,0,.55);background:linear-gradient(180deg,#18161E 0%,#201D28 100%);border-top-color:#15131A}
+.btn-led{width:18px;height:3px;border-radius:99px;background:#121017;box-shadow:inset 0 1px 2px rgba(0,0,0,.9);transition:background .2s,box-shadow .2s}
+.stop-btn .btn-led{background:rgba(221,142,92,.25)}
+.play-btn.playing{border-top-color:rgba(221,142,92,.65);color:var(--title-color)}
+.play-btn.playing .btn-led{background:var(--accent);box-shadow:0 0 10px var(--accent),0 0 16px rgba(221,142,92,.7)}
 .btn-content{display:flex;align-items:center;gap:6px}.btn-icon{width:10px;height:10px;fill:currentColor}
-.player-footer{margin-top:30px;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--text-color);opacity:.7}
+.player-footer{position:relative;z-index:2;margin-top:34px;font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:1.6px;color:var(--text-color);opacity:.78;line-height:1.7}
 
 /* responsive */
 @media(max-width:720px){
@@ -369,11 +521,19 @@ button,a{touch-action:manipulation}
 <!-- ================= LANDING ================= -->
 <main id="landing">
 <nav class="nav">
-  <a class="nav-brand" href="https://etereomx.com">ETÉREO</a>
-  <a class="nav-link" href="#voice-demo">Experimentar</a>
+  <a class="nav-brand" href="https://www.etereomx.com">ETÉREO</a>
+  <div style="display:flex;gap:18px;align-items:center;">
+    <a class="nav-link" href="#soundwave-piece">Precios</a>
+    <a class="nav-link" href="#voice-demo">Experimentar</a>
+  </div>
 </nav>
 
 <section class="hero">
+  <svg class="hero-wave-bg" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,120 C160,40 280,200 440,120 C600,40 740,200 900,120 C1040,55 1120,165 1200,120" stroke="#DD8E5C" stroke-width="1.4" opacity="0.65"/>
+    <path d="M0,120 C180,190 320,50 500,120 C680,190 820,50 1000,120 C1090,155 1150,90 1200,120" stroke="#EDE6D6" stroke-width="0.9" opacity="0.35"/>
+    <path d="M0,120 C140,85 260,155 420,120 C580,85 720,155 880,120 C1020,90 1110,145 1200,120" stroke="#8B84A3" stroke-width="1.1" opacity="0.45"/>
+  </svg>
   <div class="eyebrow">Memoria Acústica · ETÉREO</div>
   <h1>Hay recuerdos<br>que <em>suenan.</em></h1>
   <p class="hero-copy">
@@ -478,7 +638,7 @@ button,a{touch-action:manipulation}
     <div id="demoPlayerSlot" class="demo-player-slot"></div>
     <section id="demoPlayerView" class="hidden demo-player-view" aria-label="Reproductor de Memoria Acústica">
   <div class="player-top">
-    <a class="player-brand" href="https://etereomx.com">ETÉREO</a>
+    <a class="player-brand" href="https://www.etereomx.com">ETÉREO</a>
     <a class="player-home" href="./">Memoria Acústica</a>
   </div>
 
@@ -492,6 +652,7 @@ button,a{touch-action:manipulation}
         <div class="cassette-label">
           <h1 class="brand-title">Etéreo</h1>
           <p class="side-tag mono">Memoria Acústica</p>
+          <div class="cassette-badge-row"><span>SIDE A · 60</span><span>NFC · HI-FI</span></div>
         </div>
         <div class="cassette-window">
           <div class="window-glass">
@@ -532,6 +693,7 @@ button,a{touch-action:manipulation}
         <div class="vu-led" data-color="yellow"></div><div class="vu-led" data-color="yellow"></div>
         <div class="vu-led" data-color="red"></div><div class="vu-led" data-color="red"></div>
       </div>
+      <div class="vu-scale" aria-hidden="true"><span>-20</span><span>-10</span><span>-3</span><span>0</span><span>+3 dB</span></div>
     </div>
 
     <div class="mechanical-controls">
@@ -566,11 +728,9 @@ button,a{touch-action:manipulation}
       Ahora puede convertirse en una pieza ETÉREO.
     </p>
     <div class="demo-actions">
-      <a class="cta" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora">Personalizar mi cuadro</a>
-      <a class="cta secondary" href="https://wa.me/523332227033?text=Hola%20Et%C3%A9reo.%20Prob%C3%A9%20Play%20Et%C3%A9reo%20y%20quiero%20convertir%20mi%20sonido%20en%20una%20pieza." target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a>
+      <a class="cta" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora">Personalizar cuadro (desde $179)</a>
+      <a class="cta secondary" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora&variante=Digital">Solo Digital ($49)</a>
       <button class="cta secondary" id="resetDemoBtn" type="button">Probar otro sonido</button>
-    </div>
-  </div>
     </div>
   </div>
 </section>
@@ -578,11 +738,11 @@ button,a{touch-action:manipulation}
 
 <section class="section product-focus" id="soundwave-piece">
   <div class="section-head">
-    <div class="section-kicker">La pieza principal</div>
+    <div class="section-kicker">Colección Sonora · Cuadro Soundwave</div>
     <h2>Tu sonido, en una pieza que permanece.</h2>
     <p>
-      La forma de tu sonido se convierte en el centro del Portarretrato Soundwave.
-      NFC y QR conectan la pieza física con tu memoria acústica.
+      La forma de tu sonido se convierte en el centro de nuestra Colección Sonora (Cuadro Soundwave).
+      NFC y QR conectan la pieza física con tu memoria acústica en Play Etéreo.
     </p>
   </div>
 
@@ -596,7 +756,7 @@ button,a{touch-action:manipulation}
       <img
         class="soundwave-photo"
         src="./onda-sonora.png"
-        alt="Portarretrato Soundwave de ETÉREO"
+        alt="Colección Sonora — Cuadro Soundwave de ETÉREO"
         loading="eager"
         decoding="async"
         onerror="this.closest('.soundwave-image-frame').classList.add('image-missing')"
@@ -606,56 +766,82 @@ button,a{touch-action:manipulation}
         <small>Sube <b>onda-sonora.png</b> a la raíz del repositorio.</small>
       </div>
     </div>
-      <div class="photo-caption mono">SOUNDWAVE · MEMORIA ACÚSTICA</div>
+      <div class="photo-caption mono">COLECCIÓN SONORA · SOUNDWAVE NFC + QR</div>
     </div>
 
     <div class="soundwave-copy">
-      <span class="process-num">03 / OBJETO</span>
+      <span class="process-num">03 / FORMATOS Y PRECIOS</span>
       <h3>La memoria toma forma.</h3>
       <p>
         No es solamente una visualización. Es una pieza física diseñada para
-        conservar la huella de un sonido significativo.
+        conservar la huella de una voz o canción significativa.
       </p>
 
-      <div class="feature-points">
-        <div><span>01</span><strong>Tu sonido</strong><small>voz, canción o mensaje</small></div>
-        <div><span>02</span><strong>Tu onda</strong><small>una forma visual única</small></div>
-        <div><span>03</span><strong>Tu acceso</strong><small>NFC + QR para volver a escucharlo</small></div>
+      <div class="sw-price-box" aria-label="Precios Colección Sonora">
+        <div class="sw-price-row">
+          <span class="fmt">Íntima<small>Enmarcado 10×15 cm + NFC y QR</small></span>
+          <span class="val">$179 MXN</span>
+        </div>
+        <div class="sw-price-row recommended">
+          <span class="fmt">Galería <span class="sw-badge">Ideal regalo</span><small>Enmarcado 13×18 cm + NFC y QR</small></span>
+          <span class="val">$199 MXN</span>
+        </div>
+        <div class="sw-price-row">
+          <span class="fmt">Studio<small>Enmarcado 20×25 cm + NFC y QR</small></span>
+          <span class="val">$299 MXN</span>
+        </div>
+        <div class="sw-price-row">
+          <span class="fmt">Digital HD<small>Archivo listo para imprimir + QR (entrega &lt;24h)</small></span>
+          <span class="val">$49 MXN</span>
+        </div>
       </div>
 
-      <div class="cta-row" style="justify-content:flex-start;margin-top:24px;">
-        <a class="cta" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora">Personalizar Soundwave</a>
-        <a class="cta secondary" href="https://wa.me/523332227033?text=Hola%20Et%C3%A9reo.%20Quiero%20informaci%C3%B3n%20sobre%20el%20Portarretrato%20Soundwave." target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a>
+      <div class="cta-row" style="justify-content:flex-start;margin-top:20px;">
+        <a class="cta" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora">Personalizar Colección Sonora</a>
+        <a class="cta secondary" href="https://app.etereomx.com/ordenar?producto=Coleccion_Sonora&variante=Digital">Solo Digital ($49)</a>
       </div>
+      <div class="sw-trust">✓ Apruebas tu diseño digital antes de fabricar · Pick-up $0 en GDL (Ciberdragon) · Envíos a todo México</div>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="section-head">
-    <div class="section-kicker">Complementos</div>
+    <div class="section-kicker">Más formatos sonoros</div>
     <h2>La misma memoria, otros formatos.</h2>
     <p>
-      El Soundwave es la pieza principal. Cassette, vinilo y llavero funcionan
-      como formatos complementarios para llevar la experiencia a otros objetos.
+      Además de la Colección Sonora, puedes llevar una canción o nota de voz
+      en formato de cassette o llavero NFC.
     </p>
   </div>
 
   <div class="products">
     <article class="product-card">
       <div class="symbol">01</div>
-      <h3>Cassette</h3>
-      <p>La interfaz de reproducción que da vida a la Memoria Acústica.</p>
+      <h3>Mixtape NFC</h3>
+      <p>Cassette físico personalizado + base minimalista + experiencia web con tu nota de voz y 6 canciones.</p>
+      <div class="product-card-meta">
+        <strong>$299 MXN</strong>
+        <a href="https://mixtape.etereomx.com" target="_blank" rel="noopener noreferrer">Ver demo ↗</a>
+      </div>
     </article>
     <article class="product-card">
       <div class="symbol">02</div>
-      <h3>Vinilo NFC</h3>
-      <p>Un formato complementario para conservar y volver a escuchar una canción.</p>
+      <h3>Surco NFC (Vinilo)</h3>
+      <p>Llavero tipo vinilo con chip NFC para llevar tu canción o experiencia digital a todos lados.</p>
+      <div class="product-card-meta">
+        <strong>$89 MXN</strong>
+        <a href="https://www.etereomx.com/#complementos">Ver detalle →</a>
+      </div>
     </article>
     <article class="product-card">
       <div class="symbol">03</div>
-      <h3>Llavero Cassette</h3>
-      <p>Una versión portátil de la experiencia sonora ETÉREO.</p>
+      <h3>Cara B NFC (Cassette)</h3>
+      <p>Llavero cassette NFC ideal para regalar en pareja (Dúo 2×$149 MXN · stock listo en GDL).</p>
+      <div class="product-card-meta">
+        <strong>$99 · 2×$149</strong>
+        <a href="https://www.etereomx.com/#complementos">Pedir dúo →</a>
+      </div>
     </article>
   </div>
 </section>
@@ -678,7 +864,7 @@ button,a{touch-action:manipulation}
 <!-- ================= PLAYER REAL: ?id=XXXX — NO DEPENDE DEL DEMO ================= -->
 <section id="playerView" class="hidden" aria-label="Reproductor de Memoria Acústica">
   <div class="player-top">
-    <a class="player-brand" href="https://etereomx.com">ETÉREO</a>
+    <a class="player-brand" href="https://www.etereomx.com">ETÉREO</a>
     <a class="player-home" href="./">Memoria Acústica</a>
   </div>
 
@@ -692,6 +878,7 @@ button,a{touch-action:manipulation}
         <div class="cassette-label">
           <h1 class="brand-title">Etéreo</h1>
           <p class="side-tag mono">Memoria Acústica</p>
+          <div class="cassette-badge-row"><span>SIDE A · 60</span><span>NFC · HI-FI</span></div>
         </div>
         <div class="cassette-window">
           <div class="window-glass">
@@ -732,6 +919,7 @@ button,a{touch-action:manipulation}
         <div class="vu-led" data-color="yellow"></div><div class="vu-led" data-color="yellow"></div>
         <div class="vu-led" data-color="red"></div><div class="vu-led" data-color="red"></div>
       </div>
+      <div class="vu-scale" aria-hidden="true"><span>-20</span><span>-10</span><span>-3</span><span>0</span><span>+3 dB</span></div>
     </div>
 
     <div class="mechanical-controls">
@@ -1231,7 +1419,7 @@ if (audioId) {
     },10);
   }
 
-  function hapticPulse(pattern){if(navigator.vibrate){try{navigator.vibrate(pattern)}catch(e){}}}
+  function hapticPulse(pattern){if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){try{navigator.vibrate(pattern)}catch(e){}}}
   function setReelsSpinning(spinning){reelLeft.classList.toggle('spinning',spinning);reelRight.classList.toggle('spinning',spinning)}
   function formatTime(seconds){if(!isFinite(seconds)||seconds<0)return'0:00';const m=Math.floor(seconds/60),s=Math.floor(seconds%60).toString().padStart(2,'0');return`${m}:${s}`}
   const AUDIO_FORMATS=['mp3','m4a','wav'],MAX_ATTEMPTS=3,RETRY_DELAY_MS=2500;
