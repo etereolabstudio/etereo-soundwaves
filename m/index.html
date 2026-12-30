@@ -1026,6 +1026,11 @@
       function openEditView() {
         clearTimeout(redirectTimer);
         setMsg('#editMsg', '', '');
+        const saveBtn = qs('#editSaveBtn');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Guardar cambios';
+        }
         qs('#editPin').value = '';
         qs('#editUrl').value = currentTag?.song_url || '';
         qs('#editPlatform').textContent = detectPlatform(currentTag?.song_url || '');
@@ -1119,6 +1124,8 @@
             return;
           }
 
+          btn.disabled = false;
+          btn.textContent = 'Activar mi llavero';
           renderActiveExperience(res, false);
         } catch (err) {
           setMsg('#virginMsg', 'No hubo conexión con el servidor. Intenta de nuevo en unos segundos.', 'error');
@@ -1184,7 +1191,11 @@
           }
 
           setMsg('#editMsg', '¡Llavero actualizado!', 'success');
-          setTimeout(() => renderActiveExperience(res, false), 550);
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = 'Guardar cambios';
+            renderActiveExperience(res, false);
+          }, 550);
         } catch (err) {
           setMsg('#editMsg', 'Error de conexión. Intenta nuevamente.', 'error');
           btn.disabled = false;
